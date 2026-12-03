@@ -18,14 +18,16 @@ class ChatRepository:
             cursor.execute(
                 """
                 INSERT INTO chat_history (
+                    account_id,
                     question,
                     answer,
                     created_at
                 )
-                VALUES (%s, %s, %s)
+                VALUES (%s, %s, %s, %s)
                 RETURNING id
                 """,
                 (
+                    chat.account_id,
                     chat.question,
                     chat.answer,
                     chat.created_at
@@ -46,7 +48,7 @@ class ChatRepository:
                 conn.close()
                 
     @staticmethod
-    def get_all():
+    def get_by_account_id(account_id: int):
 
         conn = get_connection()
         cursor = None
@@ -59,19 +61,23 @@ class ChatRepository:
 
             cursor.execute(
                 """
-                SELECT id, question, answer, created_at
+                SELECT id, account_id, question, answer, created_at
                 FROM chat_history
+                WHERE account_id = %s
                 ORDER BY created_at DESC
                 """
-            )
+            ,
+            (account_id,))
 
             rows = cursor.fetchall()
             chats = []
             for row in rows:
                 chat = ChatData(
-                    question=row[1],
-                    answer=row[2],
-                    created_at=row[3]
+                    id=row[0],
+                    account_id=row[1],
+                    question=row[2],
+                    answer=row[3],
+                    created_at=row[4]
                 )
                 chats.append(chat)
 
@@ -87,16 +93,16 @@ class ChatRepository:
                 
     # Delete all chat records from the database
     @staticmethod
-    def delete_all():
+    def delete_by_account_id(account_id: int):
         conn = get_connection()
         cursor = None
 
         try:
             cursor = conn.cursor()
-            cursor.execute("DELETE FROM chat_history")
+            cursor.execute("DELETE FROM chat_history WHERE account_id = %s", (account_id,)  )
             conn.commit()
             
-            print("All chat records have been deleted from the database.")
+            print(f"All chat records for account_id {account_id} have been deleted from the database.")
             
             
         finally:
@@ -104,3 +110,33 @@ class ChatRepository:
                 cursor.close()
             if conn:
                 conn.close()
+                
+    @staticmethod
+    def get_chat_count_by_id(account_id: int):
+
+        conn = get_connection()
+        cursor = None
+
+        try:
+            if conn is None:
+                print("No database connection")
+                return 0
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT COUNT(*)
+                FROM chat_history
+                WHERE account_id = %s
+                """,
+                (account_id,)
+            )
+
+            count = cursor.fetchone()[0]
+            return count
+
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()    

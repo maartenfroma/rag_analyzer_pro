@@ -4,6 +4,7 @@ from datetime import datetime
 @dataclass
 class DocData:
     id: int | None = None
+    account_id: int | None = None
     file_name: str = ""
     file_size: int = 0
     chunk_count: int = 0

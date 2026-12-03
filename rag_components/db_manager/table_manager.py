@@ -1,3 +1,6 @@
+import sys
+sys.path.append("/app")
+
 from rag_components.db_manager.db_connection import get_connection
 
 
@@ -9,14 +12,13 @@ class DBCreateTable:
     def create_table_documents(cls):
         
         
-        conn = get_connection()
-        cursor = conn.cursor() if conn else None
-        if conn is None:
-            print("No database connection")
-            return
+        conn = None
+        cursor = None
+        
         create_table_sql = """
                             CREATE TABLE IF NOT EXISTS documents (
                             id SERIAL PRIMARY KEY,
+                            account_id INTEGER REFERENCES accounts(id),
                             file_name VARCHAR(255) NOT NULL,
                             file_size BIGINT DEFAULT 0,
                             chunk_count INTEGER DEFAULT 0,
@@ -27,7 +29,12 @@ class DBCreateTable:
                                 """
                                 
         try:
+            conn = get_connection()
             cursor = conn.cursor() if conn else None
+            
+            if conn is None:
+                print("No database connection")
+                return
             
             if cursor is None:
                 print("No database connection")
@@ -61,6 +68,7 @@ class DBCreateTable:
         create_table_sql = """
                            CREATE TABLE IF NOT EXISTS chat_history (
                                 id SERIAL PRIMARY KEY,
+                                account_id INTEGER NOT NULL,
                                 question TEXT NOT NULL,
                                 answer TEXT NOT NULL,
                                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -84,6 +92,49 @@ class DBCreateTable:
             if cursor:
                 cursor.close()
                 conn.close()
+                
+    @classmethod
+    def create_table_accounts(cls):
+        
+        try:
+            conn=get_connection()
+            cursor = conn.cursor() if conn else None
+            
+            if conn is None:
+                print("No database connection")
+                return
+
+            create_table_sql = """
+            
+            CREATE TABLE IF NOT EXISTS accounts (
+                
+                id SERIAL PRIMARY KEY,
+                
+                email VARCHAR(255) UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+
+                 full_name VARCHAR(255),
+
+                role VARCHAR(50) DEFAULT 'user',
+                status VARCHAR(50) DEFAULT 'active',
+
+                subscription_type VARCHAR(50) DEFAULT 'free',
+
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_login TIMESTAMP
+                
+                               );
+                               
+                               
+            """
+            cursor.execute(create_table_sql)
+            conn.commit()
                                 
                                 
-       
+        except Exception as e:
+            print(f"Error creating table: {e}")
+        
+        finally:
+            if cursor:
+                cursor.close()
+                conn.close()

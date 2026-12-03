@@ -21,21 +21,24 @@ class DocumentRepository:
             cursor.execute(
                 """
                 INSERT INTO documents (
+                    account_id,
                     file_name,
                     file_size,
                     chunk_count,
                     embedding_model,
                     status
                 )
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING id
                 """,
                 (
+                    document.account_id,
                     document.file_name,
                     document.file_size,
                     document.chunk_count,
                     document.embedding_model,
-                    document.status
+                    document.status,
+                    
                 )
             )
 
@@ -54,7 +57,7 @@ class DocumentRepository:
             
             
     @staticmethod
-    def get_all():
+    def get_by_account_id(account_id: int):
 
         conn = get_connection()
         cursor = None
@@ -65,14 +68,18 @@ class DocumentRepository:
             cursor.execute("""
                 SELECT
                     id,
+                    account_id,
                     file_name,
                     file_size,
                     chunk_count,
                     uploaded_at,
                     embedding_model,
-                    status
+                    status,
+                    account_id
                 FROM documents
-            """)
+                WHERE account_id = %s
+            """,
+            (account_id,))
 
             # Return all rows as a list of tuples
             return cursor.fetchall()
@@ -85,16 +92,16 @@ class DocumentRepository:
                 conn.close()
     
    
-    # Delete all document records from the database
+    # Delete all document records for a specific account from the database
     @staticmethod
-    def delete_all():
+    def delete_by_account_id(account_id: int):
         
         conn = get_connection()
         cursor = None
 
         try:
             cursor = conn.cursor()
-            cursor.execute("DELETE FROM documents")
+            cursor.execute("DELETE FROM documents WHERE account_id = %s", (account_id,))
             conn.commit()
             
             print("All documents have been deleted from the database.")

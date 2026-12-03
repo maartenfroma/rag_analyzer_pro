@@ -18,6 +18,9 @@ def get_connection():
             password=os.getenv("DB_PASSWORD")
         )
         
+        print(f"Connecting to database at {os.getenv('DB_HOST')}:{os.getenv('DB_PORT')} "
+              f"with user {os.getenv('DB_USER')}")
+        
         print("Database connection established")
         return conn
     
