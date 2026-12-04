@@ -143,7 +143,7 @@ class ExcelExporter:
         )
 
         answers_sheet.append(
-            ["Question", "Answer"]
+            ["Question", "Answer", "Metadata"]
         )
 
         for cell in answers_sheet[1]:
@@ -161,6 +161,7 @@ class ExcelExporter:
 
         answers_sheet.column_dimensions["A"].width = 50
         answers_sheet.column_dimensions["B"].width = 120
+        answers_sheet.column_dimensions["C"].width = 50
 
         # =====================================================
         # SOURCES SHEET

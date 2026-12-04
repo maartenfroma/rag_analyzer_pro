@@ -2,6 +2,7 @@ import streamlit as st
 
 from rag_components.models.account import Account
 from rag_components.db_manager.account_db import AccountDB
+from rag_components.db_manager.settings_db import SettingsDB
 
 from security.password_hash import hash_password
 
@@ -80,17 +81,18 @@ if submitted:
     account_id = AccountDB.create_account(
         account
     )
-
-    st.success("Account created successfully!")
-    st.write("Account ID:", account_id)
     
     if account_id:
-        # Store account information in session state and redirect to RAG page
-       st.session_state["account_id"] = account_id
-       st.session_state["full_name"] = full_name
+        # Initialize default settings for the new account
+        SettingsDB.create_default_settings(account_id)  
+
+        st.success("Account created successfully!")
+        
+        st.session_state["account_id"] = account_id
+        st.session_state["full_name"] = full_name
+        
+        st.rerun()
        
-       
-       st.rerun()
        
     else:
         st.error(

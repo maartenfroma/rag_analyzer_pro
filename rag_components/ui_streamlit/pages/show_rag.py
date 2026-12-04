@@ -24,6 +24,7 @@ from rag_components.factories.processor_factory import ProcessorFactory
 from rag_components.chat_exporter.main_exporter import MainExporter
 
 from rag_components.db_manager.table_manager import DBCreateTable
+from rag_components.db_manager.settings_db import SettingsDB
 
 from rag_components.helpers.initialize_metrics_session import initialize_metrics_session
 
@@ -32,6 +33,8 @@ from rag_components.ai_assistants.prompts import QA_PROMPT, ANALYSIS_PROMPT, REP
 from rag_components.services.report_services import ResearchReportService
 
 from rag_components.ui_streamlit.pages.require_login import require_login
+
+from rag_components.helpers.settings_implementation import ApplyAccountSettings
 
 from dotenv import load_dotenv
 
@@ -43,8 +46,39 @@ import os
 # Load environment variables from the .env file
 load_dotenv()
 
+
+#Set up the Streamlit page configuration and initialize the metrics session
+st.set_page_config(page_title="RAG Analyzer Pro", layout="wide")
+
 # Require login before accessing the app
 account= require_login()
+account_id = account.id
+
+# Load user settings from the session state 
+
+if "settings" not in st.session_state:
+    st.session_state["settings"] = SettingsDB.get_settings_by_account_id(account_id)
+
+# Apply account settings based on the loaded settings
+settings = st.session_state["settings"]
+
+# Initialize the ApplyAccountSettings instance with the loaded settings
+app_settings = ApplyAccountSettings(
+    dark_mode=settings.get("dark_mode", False),
+    compact_mode=settings.get("compact_mode", False),
+    model=settings.get("default_model"),
+    temperature=settings.get("temperature", 0.7),
+    max_chunks=settings.get("max_chunks", 5),
+    reranking=settings.get("reranking", True),
+    max_upload_size=settings.get("max_upload_size", 100),
+    email_notifications=settings.get("email_notifications", True),
+    upload_notifications=settings.get("upload_notifications", True),
+    analysis_notifications=settings.get("analysis_notifications", True),
+    system_notifications=settings.get("system_notifications", True)
+)
+
+# Apply all account settings to the Streamlit session and UI
+app_settings.apply_all()
 
 #======================CONSTANTS======================
     
@@ -57,8 +91,7 @@ MAX_AUDIO_SIZE_MB = 300
 MAX_VIDEO_DURATION_MINUTES = 90
 
 
-#Set up the Streamlit page configuration and initialize the metrics session
-st.set_page_config(page_title="RAG Analyzer Pro", layout="wide")
+
 
 
     
@@ -249,7 +282,8 @@ if processors and len(processors) > 0:
             if "rag_engine" not in st.session_state:
 
                 # Initialize the Gemini assistant and RAG engine
-                assistant = GeminiAssistant()
+                temperature=app_settings.get_temperature()
+                assistant = GeminiAssistant(temperature=temperature)
 
                 # Create the RAG engine with the assistant
                 st.session_state["rag_engine"] = RAGEngine(assistant=assistant)

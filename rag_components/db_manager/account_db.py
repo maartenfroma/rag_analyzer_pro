@@ -187,3 +187,29 @@ class AccountDB:
                 cursor.close()
             if conn:
                 conn.close()    
+                
+                
+    @classmethod
+    def update_name(cls, account_id: int, new_full_name: str):
+        
+        try:
+            conn = get_connection()
+            cursor = conn.cursor() if conn else None
+            
+            if conn is None:
+                print("No database connection")
+                return False
+
+            update_sql = "UPDATE accounts SET full_name = %s WHERE id = %s"
+            cursor.execute(update_sql, (new_full_name, account_id))
+            conn.commit()
+            return True
+        
+        except Exception as e:
+            print(f"Error updating name: {e}")
+            return False
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()

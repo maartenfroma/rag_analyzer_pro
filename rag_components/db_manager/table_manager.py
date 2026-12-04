@@ -1,5 +1,6 @@
 import sys
 sys.path.append("/app")
+from psycopg2.extras import RealDictCursor
 
 from rag_components.db_manager.db_connection import get_connection
 
@@ -30,7 +31,7 @@ class DBCreateTable:
                                 
         try:
             conn = get_connection()
-            cursor = conn.cursor() if conn else None
+            cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
             
             if conn is None:
                 print("No database connection")
@@ -59,7 +60,7 @@ class DBCreateTable:
     def create_table_chat(cls):
         
         conn = get_connection()
-        cursor = conn.cursor() if conn else None
+        cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
         
         if conn is None:
             print("No database connection")
@@ -76,7 +77,7 @@ class DBCreateTable:
                                                             """
                                                             
         try:
-            cursor = conn.cursor() if conn else None
+            cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
             
             if cursor is None:
                 print("No database connection")
@@ -98,9 +99,9 @@ class DBCreateTable:
         
         try:
             conn=get_connection()
-            cursor = conn.cursor() if conn else None
+            cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
             
-            if conn is None:
+            if cursor is None:
                 print("No database connection")
                 return
 
@@ -138,3 +139,92 @@ class DBCreateTable:
             if cursor:
                 cursor.close()
                 conn.close()
+                
+    @classmethod
+    def create_table_acc_settings(cls): 
+        conn = get_connection()
+        cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
+        
+        if cursor is None:
+            print("No database connection")
+            return
+
+        create_table_sql = """
+                           CREATE TABLE IF NOT EXISTS account_settings (
+                            id SERIAL PRIMARY KEY,
+                            account_id INT UNIQUE REFERENCES accounts(id),
+
+                            dark_mode BOOLEAN DEFAULT TRUE,
+                            compact_mode BOOLEAN DEFAULT FALSE,
+
+                            default_model VARCHAR(50) DEFAULT 'Gemini',
+                            temperature FLOAT DEFAULT 0.3,
+                            max_chunks INT DEFAULT 5,
+                            reranking BOOLEAN DEFAULT TRUE,
+
+                            max_upload_size INT DEFAULT 50,
+
+                            email_notifications BOOLEAN DEFAULT TRUE,
+                            upload_notifications BOOLEAN DEFAULT TRUE,
+                            analysis_notifications BOOLEAN DEFAULT TRUE,
+                            system_notifications BOOLEAN DEFAULT FALSE
+                        );
+                                                            """
+
+        try:
+            cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None
+            
+            if cursor is None:
+                print("No database connection")
+                return
+            
+            cursor.execute(create_table_sql)
+            conn.commit()
+            
+        except Exception as e:
+            print(f"Error creating table: {e}")
+        
+        finally:
+            if cursor:
+                cursor.close()
+                conn.close()    
+                
+                
+    @classmethod
+    def create_table_password_reset_tokens(cls):
+
+        conn = get_connection()
+
+        if conn is None:
+            print("No database connection")
+            return
+
+        try:
+
+            cursor = conn.cursor()
+
+            create_table_sql = """
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                id SERIAL PRIMARY KEY,
+
+                account_id INTEGER NOT NULL
+                REFERENCES accounts(id)
+                ON DELETE CASCADE,
+
+                token VARCHAR(255) UNIQUE NOT NULL,
+
+                expires_at TIMESTAMP NOT NULL,
+
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+
+            cursor.execute(create_table_sql)
+            conn.commit()
+
+        except Exception as e:
+            print(f"Error creating table: {e}")
+
+        finally:
+            cursor.close()
+            conn.close()

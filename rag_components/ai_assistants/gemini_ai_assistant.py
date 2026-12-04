@@ -42,7 +42,10 @@ class GeminiAssistant:
         self,
         api_key: Optional[str] = None,
         system_prompt: Optional[str] = None,
+        temperature: float=0.7
     ):
+        
+        self.temperature = temperature
 
         # Resolve the API key from the argument or environment variable
         resolved_key = api_key or os.getenv("GOOGLE_API_KEY")
@@ -175,7 +178,7 @@ class GeminiAssistant:
         config = types.GenerateContentConfig(
             system_instruction=self.system_prompt,
             tools=tools,
-            temperature=0.3 if not enable_serp else 0.7,
+            temperature=self.temperature,
             max_output_tokens=4000,
         )
 
