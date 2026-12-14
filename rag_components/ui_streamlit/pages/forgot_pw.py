@@ -40,9 +40,7 @@ if st.button(
             expires_at=expires_at
         )
 
-        reset_link = (
-                f"http://localhost:8502/reset_password?token={token}"
-            )
+        reset_link = f"https://rag.fromadatasolutions.nl/?token={token}"
 
         EmailService.send_password_reset(
             account.email,

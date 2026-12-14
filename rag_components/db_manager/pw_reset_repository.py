@@ -41,16 +41,14 @@ class PasswordResetRepository:
    
 
     @classmethod
-    def get_by_token(
-        cls,
-        token
-    ):
+    def get_by_token(cls, token):
+        
         conn = get_connection()
 
         try:
-            cursor = conn.cursor(
-               
-            )
+            cursor = conn.cursor()
+
+            print("SEARCH TOKEN:", token)
 
             cursor.execute(
                 """
@@ -61,7 +59,14 @@ class PasswordResetRepository:
                 (token,)
             )
 
-            return cursor.fetchone()
+            rows = cursor.fetchall()
+
+            print("ROWS:", rows)
+
+            if rows:
+                return rows
+
+            return None
 
         finally:
             cursor.close()

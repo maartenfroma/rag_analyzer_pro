@@ -442,12 +442,16 @@ if "rag_engine" in st.session_state:
                     # Returns the generated research report as a string
                     answer = research_report.generate_report(question=question, context=context, status=status)
                     
+                    st.session_state["rag_engine"].chat_history.append(
+                        {
+                            "query":question,
+                            "response":answer
+                        }
+                    )
                     sources=[]
         
                     
                     status.update(label="✅ Research report completed", state="complete")
-                    
-         
                 
                 
                 

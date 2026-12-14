@@ -97,6 +97,9 @@ class DBCreateTable:
     @classmethod
     def create_table_accounts(cls):
         
+        conn=None
+        cursor=None
+        
         try:
             conn=get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor) if conn else None

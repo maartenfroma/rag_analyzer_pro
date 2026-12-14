@@ -19,11 +19,17 @@ DBCreateTable.create_table_password_reset_tokens()
 DBCreateTable.create_table_documents()
 DBCreateTable.create_table_chat()
 
+# Get the password reset token from the query parameters
+token=st.query_params.get("token")  
+
+
+
 login_page = st.Page(
     "pages/login.py",
     title="Login",
     icon="🔑"
 )
+
 
 register_page = st.Page(
     "pages/register.py",
@@ -61,7 +67,19 @@ forgot_pw_page= st.Page(
     icon="🔐"
 )
 
+reset_pw_page = st.Page(
+    "pages/reset_pw.py",
+    title="Reset Password",
+    icon="🔑"
+)
 
+
+if token:
+
+    st.title("Reset Password")  
+    st.write(f"Token found: {token}")
+    st.stop()
+    
 if st.session_state.get("account_id"):
     
     account_id = st.session_state["account_id"]
@@ -83,7 +101,8 @@ else:
     pg = st.navigation([
         login_page,
         register_page,
-        forgot_pw_page
+        forgot_pw_page,
+        
     ])
 
 pg.run()
