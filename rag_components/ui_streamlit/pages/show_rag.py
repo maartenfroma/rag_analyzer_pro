@@ -91,11 +91,6 @@ MAX_AUDIO_SIZE_MB = 300
 MAX_VIDEO_DURATION_MINUTES = 90
 
 
-
-
-
-    
-
 # Initialize the database only once per session
 if "db_initialized" not in st.session_state:
     
@@ -175,25 +170,28 @@ with col2:
         # Rerun the app to apply the reset and updated uploader key
         st.rerun()
     
-            
-get_docs=DocumentRepository.get_by_account_id(account.id)
+# Get the documents and chats for the current account
+# Returns the list of documents and chats for the current account
+get_docs = DocumentRepository.get_by_account_id(account.id)
+get_chats = ChatRepository.get_by_account_id(account.id)
 
-get_chats=ChatRepository.get_by_account_id(account.id)
+doc_count = len(get_docs)
+chat_count = len(get_chats)
 
 m1, m2, m3, m4 = st.columns(4)
 
 with m1:
     st.metric(
         "📄 Documents",
-        len(get_docs)
+        f"{doc_count} / {account.document_limit}"
     )
 
 with m2:
     st.metric(
         "💬 Questions",
-        len(get_chats)
+        f"{chat_count} / {account.question_limit}"
     )
-
+    
 with m3:
     st.metric(
         "📦 Chunks",
@@ -207,9 +205,6 @@ with m4:
     )
     
 st.divider()
-
-
-
 
 
 # Retrieve the Google API key from environment variables
@@ -261,9 +256,21 @@ for uploaded_file in uploaded_files:
     except ValueError as e:
         st.error(str(e))
 
+if st.session_state.pop("upload_success", False):
+    st.success("Upload successful!")
+    
 
 # Process the uploaded file using the appropriate processors
 if processors and len(processors) > 0:
+    
+    # Calculate the remaining document slots for the current account
+    existing_files = {doc[2] for doc in get_docs}
+    new_files=[f.name for f in uploaded_files if f.name not in existing_files]
+    remaining_docs=max(0, account.document_limit - len(get_docs))
+    
+    if len(new_files) > remaining_docs:
+        st.error(f"You can only upload {remaining_docs} more document(s).")
+        
 
     current_files = [f.name for f in uploaded_files]
 
@@ -321,7 +328,9 @@ if processors and len(processors) > 0:
             st.session_state["current_signature"] = current_signature   
             st.session_state["docs"] = docs
             st.session_state["chunks"] = chunks
-            st.success("Document processed successfully!")
+            st.session_state["upload_success"] = True
+            st.rerun()
+            
 
 # Display the RAG engine interface if it has been initialized
 if "rag_engine" in st.session_state:
@@ -393,6 +402,10 @@ if "rag_engine" in st.session_state:
     
     
     if st.button("Submit Question") and question:
+        
+        if len(get_chats) >= account.question_limit:    
+            st.error("You have reached the maximum number of questions allowed.")
+            st.stop()
 
         with st.spinner(
             "Getting answer from RAG engine..."
@@ -470,6 +483,7 @@ if "rag_engine" in st.session_state:
 
             # Save the chat entry to the repository
             save_chat=ChatRepository.save(chat)
+            st.rerun()
             
             
             with st.chat_message("assistant"):

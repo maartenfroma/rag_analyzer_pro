@@ -18,11 +18,11 @@ class AccountDB:
                 return
 
             insert_sql = """
-            INSERT INTO accounts (email, password_hash, full_name, role, status, subscription_type)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO accounts (email, password_hash, full_name, role, status, subscription_type, subscription_tier, document_limit, question_limit, subscription_status, stripe_customer_id, stripe_subscription_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """
-            cursor.execute(insert_sql, (account.email, account.password_hash, account.full_name, account.role, account.status, account.subscription_type))
+            cursor.execute(insert_sql, (account.email, account.password_hash, account.full_name, account.role, account.status, account.subscription_type, account.subscription_tier, account.document_limit, account.question_limit, account.subscription_status, account.stripe_customer_id, account.stripe_subscription_id))
             account_id = cursor.fetchone()[0]
             conn.commit()
             return account_id
@@ -213,3 +213,289 @@ class AccountDB:
                 cursor.close()
             if conn:
                 conn.close()
+                
+        # =====================================================
+    # STRIPE: UPDATE SUBSCRIPTION BY EMAIL
+    # =====================================================
+
+    @classmethod
+    def update_subscription_by_email(
+        cls,
+        email: str,
+        subscription_tier: str,
+        document_limit: int,
+        question_limit: int,
+        subscription_status: str,
+        stripe_customer_id: str,
+        stripe_subscription_id: str
+    ) -> bool:
+
+        conn = None
+        cursor = None
+
+        try:
+            conn = get_connection()
+
+            if conn is None:
+                raise RuntimeError("No database connection")
+
+            cursor = conn.cursor()
+
+            update_sql = """
+                UPDATE accounts
+                SET
+                    subscription_tier = %s,
+                    document_limit = %s,
+                    question_limit = %s,
+                    subscription_status = %s,
+                    stripe_customer_id = %s,
+                    stripe_subscription_id = %s
+                WHERE LOWER(email) = LOWER(%s)
+                RETURNING id
+            """
+
+            cursor.execute(
+                update_sql,
+                (
+                    subscription_tier,
+                    document_limit,
+                    question_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id,
+                    email
+                )
+            )
+
+            updated = cursor.fetchone() is not None
+
+            if not updated:
+                conn.rollback()
+                return False
+
+            conn.commit()
+            return True
+
+        except Exception:
+            if conn:
+                conn.rollback()
+            raise
+
+        finally:
+            if cursor:
+                cursor.close()
+
+            if conn:
+                conn.close()
+
+
+    # =====================================================
+    # STRIPE: UPDATE SUBSCRIPTION BY STRIPE ID
+    # =====================================================
+
+    @classmethod
+    def update_subscription_by_stripe_id(
+        cls,
+        stripe_subscription_id: str,
+        subscription_tier: str,
+        document_limit: int,
+        question_limit: int,
+        subscription_status: str,
+        stripe_customer_id: str
+    ) -> bool:
+
+        conn = None
+        cursor = None
+
+        try:
+            conn = get_connection()
+
+            if conn is None:
+                raise RuntimeError("No database connection")
+
+            cursor = conn.cursor()
+
+            update_sql = """
+                UPDATE accounts
+                SET
+                    subscription_tier = %s,
+                    document_limit = %s,
+                    question_limit = %s,
+                    subscription_status = %s,
+                    stripe_customer_id = %s
+                WHERE stripe_subscription_id = %s
+                RETURNING id
+            """
+
+            cursor.execute(
+                update_sql,
+                (
+                    subscription_tier,
+                    document_limit,
+                    question_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id
+                )
+            )
+
+            updated = cursor.fetchone() is not None
+
+            if not updated:
+                conn.rollback()
+                return False
+
+            conn.commit()
+            return True
+
+        except Exception:
+            if conn:
+                conn.rollback()
+            raise
+
+        finally:
+            if cursor:
+                cursor.close()
+
+            if conn:
+                conn.close()
+                
+                
+    @classmethod
+    def get_account_by_id(cls, account_id: int):
+        conn = None
+        cursor = None
+
+        try:
+            conn = get_connection()
+
+            if conn is None:
+                raise RuntimeError("No database connection")
+
+            cursor = conn.cursor()
+
+            select_sql = """
+                SELECT
+                    id,
+                    email,
+                    password_hash,
+                    full_name,
+                    role,
+                    status,
+                    subscription_type,
+                    created_at,
+                    last_login,
+                    subscription_tier,
+                    document_limit,
+                    question_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id
+                FROM accounts
+                WHERE id = %s
+            """
+
+            cursor.execute(select_sql, (account_id,))
+            row = cursor.fetchone()
+
+            if not row:
+                return None
+
+            return Account(
+                id=row[0],
+                email=row[1],
+                password_hash=row[2],
+                full_name=row[3],
+                role=row[4],
+                status=row[5],
+                subscription_type=row[6],
+                created_at=row[7],
+                last_login=row[8],
+                subscription_tier=row[9],
+                document_limit=row[10],
+                question_limit=row[11],
+                subscription_status=row[12],
+                stripe_customer_id=row[13],
+                stripe_subscription_id=row[14]
+            )
+
+        except Exception as e:
+            print(f"Error fetching account by ID: {e}")
+            return None
+
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+                
+    @classmethod
+    def get_account_by_email(cls, email: str):
+        conn = None
+        cursor = None
+
+        try:
+            conn = get_connection()
+
+            if conn is None:
+                raise RuntimeError("No database connection")
+
+            cursor = conn.cursor()
+
+            select_sql = """
+                SELECT
+                    id,
+                    email,
+                    password_hash,
+                    full_name,
+                    role,
+                    status,
+                    subscription_type,
+                    created_at,
+                    last_login,
+                    subscription_tier,
+                    document_limit,
+                    question_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id
+                FROM accounts
+                WHERE LOWER(email) = LOWER(%s)
+            """
+
+            cursor.execute(select_sql, (email,))
+            row = cursor.fetchone()
+
+            if not row:
+                return None
+
+            return Account(
+                id=row[0],
+                email=row[1],
+                password_hash=row[2],
+                full_name=row[3],
+                role=row[4],
+                status=row[5],
+                subscription_type=row[6],
+                created_at=row[7],
+                last_login=row[8],
+                subscription_tier=row[9],
+                document_limit=row[10],
+                question_limit=row[11],
+                subscription_status=row[12],
+                stripe_customer_id=row[13],
+                stripe_subscription_id=row[14]
+            )
+
+        except Exception as e:
+            print(f"Error fetching account by email: {e}")
+            return None
+
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+                
+                
+    

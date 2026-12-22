@@ -125,7 +125,14 @@ class DBCreateTable:
                 subscription_type VARCHAR(50) DEFAULT 'free',
 
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                last_login TIMESTAMP
+                last_login TIMESTAMP,
+
+                subscription_tier VARCHAR(20) DEFAULT 'free',
+                document_limit INTEGER DEFAULT 5,
+                question_limit INTEGER DEFAULT 5,
+                subscription_status VARCHAR(20) DEFAULT 'active',
+                stripe_customer_id VARCHAR(255),
+                stripe_subscription_id VARCHAR(255)
                 
                                );
                                
