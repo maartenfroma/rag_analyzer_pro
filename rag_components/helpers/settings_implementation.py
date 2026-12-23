@@ -26,8 +26,6 @@ class ApplyAccountSettings:
 
     
     def apply_dark_mode(self):
-        
-
         if self.dark_mode:
             st.markdown(
                 """
@@ -39,11 +37,22 @@ class ApplyAccountSettings:
                 section[data-testid="stSidebar"] {
                     background-color: #1e293b;
                 }
+                section[data-testid="stSidebar"] * {
+                    color: #f8fafc !important;
+                }
+                section[data-testid="stSidebar"] a:hover {
+                    background-color: #334155;
+                }
                 div[data-testid="stMetric"] {
                     background-color: #1e293b;
                     border: 1px solid #334155;
                     border-radius: 12px;
                     padding: 20px;
+                }
+                div[data-testid="stMetric"] label,
+                div[data-testid="stMetricValue"],
+                div[data-testid="stMetricDelta"] {
+                    color: #f8fafc !important;
                 }
                 </style>
                 """,
@@ -60,6 +69,12 @@ class ApplyAccountSettings:
                 section[data-testid="stSidebar"] {
                     background-color: #f8fafc;
                 }
+                section[data-testid="stSidebar"] * {
+                    color: #0f172a !important;
+                }
+                section[data-testid="stSidebar"] a:hover {
+                    background-color: #e2e8f0;
+                }
                 div[data-testid="stMetric"] {
                     background-color: #f1f5f9;
                     border: 1px solid #cbd5e1;
@@ -75,7 +90,6 @@ class ApplyAccountSettings:
                 """,
                 unsafe_allow_html=True,
             )
-            
     def apply_compact_mode(self):
 
         if self.compact_mode:
