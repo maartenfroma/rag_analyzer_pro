@@ -26,15 +26,78 @@ class ApplyAccountSettings:
 
     
     def apply_dark_mode(self):
+        
 
-     pass
+        if self.dark_mode:
+            st.markdown(
+                """
+                <style>
+                .stApp {
+                    background-color: #0f172a;
+                    color: #f8fafc;
+                }
+                section[data-testid="stSidebar"] {
+                    background-color: #1e293b;
+                }
+                div[data-testid="stMetric"] {
+                    background-color: #1e293b;
+                    border: 1px solid #334155;
+                    border-radius: 12px;
+                    padding: 20px;
+                }
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                """
+                <style>
+                .stApp {
+                    background-color: #ffffff;
+                    color: #0f172a;
+                }
+                section[data-testid="stSidebar"] {
+                    background-color: #f8fafc;
+                }
+                div[data-testid="stMetric"] {
+                    background-color: #f1f5f9;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 12px;
+                    padding: 20px;
+                }
+                div[data-testid="stMetric"] label,
+                div[data-testid="stMetricValue"],
+                div[data-testid="stMetricDelta"] {
+                    color: #0f172a !important;
+                }
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
             
     def apply_compact_mode(self):
 
-        pass
+        if self.compact_mode:
+            
+            st.markdown(
+                """
+                <style>
+                .block-container {
+                    padding-top: 1rem !important;
+                    padding-bottom: 1rem !important;
+                }
+                div[data-testid="stVerticalBlock"] > div {
+                    gap: 0.4rem !important;
+                }
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
 
     def get_model(self):
         return self.model
+    
     
     def get_temperature(self):
         return self.temperature

@@ -111,3 +111,33 @@ class DocumentRepository:
                 cursor.close()
             if conn:
                 conn.close()
+                
+    @staticmethod
+    def count_this_month_by_account_id(account_id: int) -> int:
+        
+        conn = get_connection()
+        cursor = None
+
+        try:
+            if conn is None:
+                print("No database connection")
+                return 0
+
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT COUNT(*)
+                FROM documents
+                WHERE account_id = %s
+                AND uploaded_at >= DATE_TRUNC('month', CURRENT_TIMESTAMP)
+                AND uploaded_at < DATE_TRUNC('month', CURRENT_TIMESTAMP) + INTERVAL '1 month'
+                """,
+                (account_id,),
+            )
+            return cursor.fetchone()[0]
+
+        finally:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()

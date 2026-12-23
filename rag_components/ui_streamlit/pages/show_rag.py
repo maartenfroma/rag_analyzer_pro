@@ -175,7 +175,8 @@ with col2:
 get_docs = DocumentRepository.get_by_account_id(account.id)
 get_chats = ChatRepository.get_by_account_id(account.id)
 
-doc_count = len(get_docs)
+# Count the number of documents uploaded this month for the current account
+doc_count = DocumentRepository.count_this_month_by_account_id(account.id)
 chat_count = len(get_chats)
 
 m1, m2, m3, m4 = st.columns(4)
@@ -240,6 +241,7 @@ for uploaded_file in uploaded_files:
         )
         st.stop()
         
+            
 print("CREATING PROCESSORS")
 processors=[]
 
@@ -397,7 +399,8 @@ if "rag_engine" in st.session_state:
         }
 
 
-    k = k_map.get(search_mode)
+    k_setting=app_settings.get_max_chunks()
+    k = min(k_map.get(search_mode), k_setting)
 
     
     
@@ -589,8 +592,6 @@ if "rag_engine" in st.session_state:
         
         )
       
-     
-
             
         current_date = datetime.now().strftime("%Y-%m-%d")
             

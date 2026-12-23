@@ -164,7 +164,7 @@ class DBCreateTable:
                             id SERIAL PRIMARY KEY,
                             account_id INT UNIQUE REFERENCES accounts(id),
 
-                            dark_mode BOOLEAN DEFAULT TRUE,
+                            dark_mode BOOLEAN DEFAULT FALSE,
                             compact_mode BOOLEAN DEFAULT FALSE,
 
                             default_model VARCHAR(50) DEFAULT 'Gemini',
