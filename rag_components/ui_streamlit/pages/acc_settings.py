@@ -2,6 +2,7 @@ import streamlit as st
 
 from rag_components.db_manager.settings_db import SettingsDB
 from rag_components.ui_streamlit.pages.require_login import require_login
+from rag_components.helpers.settings_implementation import ApplyAccountSettings
 
 st.title("⚙️ Settings")
 
@@ -19,6 +20,21 @@ if not settings:
 
 # Store the retrieved settings in the session state
 st.session_state["settings"] = settings
+
+app_settings = ApplyAccountSettings(
+    dark_mode=bool(settings.get("dark_mode", False)),
+    compact_mode=bool(settings.get("compact_mode", False)),
+    model=settings.get("default_model"),
+    temperature=settings.get("temperature", 0.7),
+    max_chunks=settings.get("max_chunks", 5),
+    reranking=settings.get("reranking", True),
+    max_upload_size=settings.get("max_upload_size", 100),
+    email_notifications=settings.get("email_notifications", True),
+    upload_notifications=settings.get("upload_notifications", True),
+    analysis_notifications=settings.get("analysis_notifications", True),
+    system_notifications=settings.get("system_notifications", True),
+)
+app_settings.apply_all()
 
 # Event-melding tonen na rerun
 if st.session_state.pop("settings_saved", False):
@@ -146,6 +162,7 @@ def save_settings():
         "analysis_notifications": st.session_state["analysis_notifications"],
         "system_notifications": st.session_state["system_notifications"],
     }
+   
 
     SettingsDB.update_settings(account_id, settings_data)
     st.session_state["settings"] = settings_data
