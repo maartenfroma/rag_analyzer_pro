@@ -12,4 +12,4 @@ COPY . .
 
 EXPOSE 8501
 
-CMD ["streamlit", "run", "rag_components/ui_streamlit/app.py", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "rag_components/ui_streamlit/app.py", "--server.address=0.0.0.0", "--theme.base=light"]
