@@ -161,18 +161,7 @@ class ApplyAccountSettings:
         self.apply_dark_mode()
         self.apply_compact_mode()
         
-        st.session_state["dark_mode"] = self.dark_mode
-        st.session_state["compact_mode"] = self.compact_mode
-        st.session_state["temperature"] = self.temperature
-        st.session_state["max_chunks"] = self.max_chunks
-        st.session_state["reranking"] = self.reranking
-        st.session_state["model"] = self.model
-        st.session_state["max_upload_size"] = self.max_upload_size
-        st.session_state["email_notifications"] = self.email_notifications
-        st.session_state["upload_notifications"] = self.upload_notifications
-        st.session_state["analysis_notifications"] = self.analysis_notifications
-        st.session_state["system_notifications"] = self.system_notifications
-
+        
 
     def __str__(self):
         return str(self.get_settings_data())
