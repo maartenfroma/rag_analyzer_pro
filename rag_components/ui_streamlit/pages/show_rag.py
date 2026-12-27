@@ -154,8 +154,26 @@ with col2:
     if st.button("🔄 Reset"):
         uploader_key = st.session_state.get("uploader_key", 0) + 1
         
+        keys_to_keep={"authenticated",
+                      "user",
+                      "account",
+                      "account_id",
+                      "user_id",
+                      "token",
+                      "logged_in"}
+        
+        preserved = {
+            k: v for k, v in st.session_state.items() if k in keys_to_keep
+        }
+        
         # Clear the current session state to reset all metrics and uploader keys
         st.session_state.clear()
+        
+        # Preserve the keys specified in keys_to_keep before clearing the session state
+        st.session_state.update(preserved)
+        
+        # Update the session state with the preserved keys and the new uploader key
+        st.session_state["uploader_key"] = uploader_key
         
         # Delete all documents and chats from the repositories db   
         DocumentRepository.delete_by_account_id(account.id)
