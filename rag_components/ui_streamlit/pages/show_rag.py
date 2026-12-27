@@ -167,7 +167,7 @@ with col2:
         }
         
         # Clear the current session state to reset all metrics and uploader keys
-        st.session_state.clear()
+        #st.session_state.clear()
         
         # Preserve the keys specified in keys_to_keep before clearing the session state
         st.session_state.update(preserved)
