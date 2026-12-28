@@ -13,24 +13,23 @@ class ResearchReportService:
         self.assistant = assistant  
     
 
-    # Generate an outline for the research report based on the question and context
-    def generate_outline(self, question: str, context:str, status=None)->list[str]:
+   # Generate an outline for the research report based on the question and context
+    def generate_outline(self, question: str, context: str, status=None) -> list[str]:
         
         prompt = f"""
-                Maak een inhoudsopgave voor een professioneel onderzoeksrapport.
+                Create an outline for a professional research report.
 
-                Geef exact tien hoofdstuktitels terug.
+                Return exactly ten chapter titles.
                 
-                Vraag:
+                Question:
 
                 {question}
 
-                Gebruik uitsluitend informatie uit de context.
+                Use only information from the context.
 
-                Geef alleen hoofdstuktitels terug.
+                Return only the chapter titles.
                 """
 
-        
         if status:
             status.write("Generating outline...")
         answer, _ = self.assistant.ask_with_context(
@@ -45,27 +44,26 @@ class ResearchReportService:
         ]
 
     
-    # Generate a chapter for the research report based on the title and context
-    def generate_chapter(self, title: str, context: str, status=None)->str:
+   # Generate a chapter for the research report based on the title and context
+    def generate_chapter(self, title: str, context: str, status=None) -> str:
         
-    
             prompt = f"""
-            Maak hoofdstuk:
+            Write chapter:
 
             {title}
 
-            Gebruik uitsluitend informatie uit de context.
+            Use only information from the context.
 
-            Schrijf professioneel.
-            Gebruik meerdere paragrafen.
-            Werk het hoofdstuk volledig uit.
+            Write professionally.
+            Use multiple paragraphs.
+            Develop the chapter thoroughly.
             
-            BELANGRIJK:
-            - Voeg geen hoofdstuktitel toe.
-            - Voeg geen markdown heading toe.
-            - Begin direct met de inhoud.
-            - Schrijf alleen de tekst van het hoofdstuk.
-            """
+            IMPORTANT:
+            - Do not include a chapter title.
+             - Do not add a markdown heading.
+             - Start directly with the content.
+               - Write only the text of the chapter.
+                  """
                 
             answer, _ = self.assistant.ask_with_context(
                 query=prompt,

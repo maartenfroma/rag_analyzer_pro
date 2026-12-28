@@ -249,13 +249,13 @@ for uploaded_file in uploaded_files:
 
     if extension == ".mp4" and file_size_mb > MAX_VIDEO_SIZE_MB:
         st.error(
-            f"Video mag maximaal {MAX_VIDEO_SIZE_MB} MB zijn."
+            f"Maximum video size is {MAX_VIDEO_SIZE_MB} MB."
         )
         st.stop()
 
     if extension in [".mp3", ".wav"] and file_size_mb > MAX_AUDIO_SIZE_MB:
         st.error(
-            f"Audio mag maximaal {MAX_AUDIO_SIZE_MB} MB zijn."
+            f"Maximum audio  size is {MAX_AUDIO_SIZE_MB} MB."
         )
         st.stop()
         
@@ -470,7 +470,7 @@ if "rag_engine" in st.session_state:
                     # and number of documents to retrieve
                     context=st.session_state["rag_engine"].retrieve_content(query=question, k=k)  
 
-                    status.write("🤖 Research engine initialiseren")
+                    status.write("🤖 Initializing research engine")
   
                     
                     # Returns the generated research report as a string

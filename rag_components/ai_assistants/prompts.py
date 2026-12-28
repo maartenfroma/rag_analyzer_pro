@@ -2,54 +2,54 @@
 
 
 QA_PROMPT = """
-Beantwoord de vraag kort, duidelijk en feitelijk.
-Gebruik uitsluitend informatie uit de documenten.
+Answer the question briefly, clearly, and factually.
+Use only information from the documents.
 """
 
 ANALYSIS_PROMPT = """
-Maak een uitgebreide analyse.
+Create a comprehensive analysis.
 
-Voeg toe:
+Include:
 
-- Samenvatting
-- Belangrijkste bevindingen
-- Risico's
-- Kansen
-- Conclusies
-- Aanbevelingen
+- Summary
+- Key Findings
+- Risks
+- Opportunities
+- Conclusions
+- Recommendations
 """
 
 REPORT_PROMPT = """
-Maak een professioneel rapport.
+Create a professional report.
 
-Structuur:
+Structure:
 
 1. Executive Summary
-2. Inleiding
-3. Analyse
-4. Belangrijkste Bevindingen
-5. Risico's
-6. Aanbevelingen
-7. Conclusie
+2. Introduction
+3. Analysis
+4. Key Findings
+5. Risks
+6. Recommendations
+7. Conclusion
 
-Gebruik duidelijke hoofdstukken en subhoofdstukken.
+Use clear chapters and subchapters.
 """
 
 DEEP_RESEARCH_PROMPT = """
-Maak een diepgaand onderzoeksrapport.
+Create an in-depth research report.
 
-Structuur:
+Structure:
 
 1. Executive Summary
-2. Achtergrond
-3. Methodologie
-4. Analyse
-5. Belangrijkste Bevindingen
+2. Background
+3. Methodology
+4. Analysis
+5. Key Findings
 6. Trends
-7. Risico's
-8. Kansen
-9. Strategische Aanbevelingen
-10. Conclusie
+7. Risks
+8. Opportunities
+9. Strategic Recommendations
+10. Conclusion
 
-Gebruik uitgebreide paragrafen, tabellen waar nuttig en zoveel mogelijk relevante informatie uit de documenten.
+Use detailed paragraphs, tables where useful, and as much relevant information from the documents as possible.
 """

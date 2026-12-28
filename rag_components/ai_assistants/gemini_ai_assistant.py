@@ -42,7 +42,7 @@ class GeminiAssistant:
         self,
         api_key: Optional[str] = None,
         system_prompt: Optional[str] = None,
-        temperature: float=0.7
+        temperature: float=0.2
     ):
         
         self.temperature = temperature
@@ -103,6 +103,10 @@ class GeminiAssistant:
                 "and clearly state that it is an estimate. "
                 "Only say information is unavailable if it truly cannot be "
                 "derived from the supplied context."
+                "CRITICAL LANGUAGE RULE: Always write your response strictly in the exact "
+                "same language as the user's Question, regardless of the language of the Context. "
+                "If the Question is in English and the Context is in Dutch, translate the "
+                "relevant information and answer completely in English."
             )
         )
 
@@ -168,6 +172,9 @@ class GeminiAssistant:
         {prompt_text}
 
          Question:{query}
+         
+         IMPORTANT: Answer strictly in the same language as the user's Question above.
+         
          Answer:"""
 
         # Build the configuration for content generation

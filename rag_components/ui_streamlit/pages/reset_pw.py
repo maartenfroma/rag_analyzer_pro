@@ -16,7 +16,7 @@ if not token:
 
 st.success("Reset token received.")
 
-st.write(f"Token gevonden: {token}")
+st.write(f"Token found: {token}")
 
 reset_record = PasswordResetRepository.get_by_token(token)
 

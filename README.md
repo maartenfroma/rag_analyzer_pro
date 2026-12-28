@@ -1,15 +1,15 @@
 RAG ANALYZER PRO
 ================
 
-1. Start Applicatie
--------------------
-- Docker Compose starten
-- PostgreSQL starten
-- Streamlit starten
+1. Start Application
+--------------------
+- Start Docker Compose
+- Start PostgreSQL
+- Start Streamlit
 
 2. Upload Document
 ------------------
-Ondersteunde bestandstypen:
+Supported file types:
 - PDF
 - DOCX
 - CSV
@@ -19,20 +19,20 @@ Ondersteunde bestandstypen:
 - WAV
 - MP4
 
-3. Verwerking
+3. Processing
 -------------
-ProcessorFactory kiest automatisch de juiste processor.
+ProcessorFactory automatically selects the appropriate processor.
 
-Voorbeeld:
+Example:
 PDF -> PdfProcessor
 CSV -> CsvProcessor
 DOCX -> DocxProcessor
 
-4. Chunken
-----------
-Document wordt opgesplitst in chunks.
+4. Chunking
+-----------
+The document is split into chunks.
 
-Instellingen:
+Settings:
 - chunk_size = 1000
 - chunk_overlap = 200
 
@@ -43,13 +43,13 @@ models/gemini-embedding-001
 
 6. ChromaDB
 -----------
-Chunks worden opgeslagen in:
+Chunks are stored in:
 
 chroma_db/
 
 7. PostgreSQL
 -------------
-Documents tabel:
+Documents table:
 
 - id
 - file_name
@@ -59,47 +59,47 @@ Documents tabel:
 - embedding_model
 - status
 
-Chat_history tabel:
+Chat_history table:
 
 - id
 - question
 - answer
 - created_at
 
-8. Vraag Stellen
-----------------
+8. Ask a Question
+-----------------
 RAG Engine:
 
-Vraag
+Question
 ↓
 Retriever
 ↓
 Gemini
 ↓
-Antwoord
+Answer
 
 9. Export
 ---------
-Beschikbaar:
+Available:
 
 - JSON
 - Excel
 - PDF
 
-PDF bevat:
+PDF includes:
 
-- documentnaam
-- bestandsgrootte
+- document name
+- file size
 - chunk count
-- vragen
-- antwoorden
+- questions
+- answers
 - metadata
 
-10. Toekomstige Uitbreidingen
------------------------------
+10. Future Enhancements
+-----------------------
 - Dashboard
 - Analytics
-- Login systeem
+- Login system
 - Django portal
-- Klantbeheer
+- Client management
 - Metadata filtering
